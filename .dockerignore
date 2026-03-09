@@ -1,0 +1,10 @@
+target/
+.git
+.gitignore
+.env
+.env.local
+*.md
+.idea
+.vscode
+*.iml
+

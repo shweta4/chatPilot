@@ -1,0 +1,61 @@
+services:
+  app:
+    build: .
+    ports:
+      - 8081:8081
+      #- "${SERVER_PORT:-8080}:8080"
+    environment:
+      - DB_HOST=localhost
+      - DB_PORT=5432
+      - DB_NAME=postgres
+      - DB_USER=postgres
+      - DB_PASSWORD=admin
+      - API_KEY=k0RIL9mqJAULUYdAS6xPkOwldBcItRMD
+      - SERVER_PORT=8081
+      #- SERVER_PORT=${SERVER_PORT:-8080}
+      - RATE_LIMIT_CAPACITY=${RATE_LIMIT_CAPACITY:-100}
+      - RATE_LIMIT_REFILL_MINUTES=${RATE_LIMIT_REFILL_MINUTES:-1}
+    depends_on:
+      - db
+    networks:
+      - chatnet
+    restart: unless-stopped
+
+  db:
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=admin
+      #- POSTGRES_DB=${DB_NAME}
+      #- POSTGRES_USER=${DB_USER}
+      #- POSTGRES_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - 5432
+      #- "${DB_PORT:-5432}:5432"
+    networks:
+      - chatnet
+    restart: unless-stopped
+
+  pgadmin:
+    image: dpage/pgadmin4
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@example.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin}
+    ports:
+      - "${PGADMIN_PORT:-5050}:80"
+    networks:
+      - chatnet
+    restart: unless-stopped
+    depends_on:
+      - db
+
+networks:
+  chatnet:
+    driver: bridge
+
+volumes:
+  postgres_data:
+
